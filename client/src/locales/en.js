@@ -4,6 +4,7 @@ export default {
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',
+    restocking: 'Restocking',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     companyName: 'Catalyst Components',
@@ -112,6 +113,32 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submitted: {
+      title: 'Submitted Orders',
+      description: 'Restocking orders placed with suppliers (not affected by the filters above)',
+      empty: 'No restocking orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders',
+      itemsUnits: '{items} items / {units} units',
+      leadTimeDays: '{count} days',
+      status: {
+        submitted: 'Submitted'
+      },
+      table: {
+        orderNumber: 'Order Number',
+        submittedDate: 'Submitted',
+        warehouse: 'Warehouse',
+        items: 'Items / Units',
+        totalCost: 'Total Cost',
+        leadTime: 'Lead Time',
+        expectedDelivery: 'Expected Delivery',
+        status: 'Status',
+        sku: 'SKU',
+        itemName: 'Item Name',
+        quantity: 'Qty',
+        unitCost: 'Unit Cost',
+        lineTotal: 'Line Total'
+      }
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -309,6 +336,74 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restocking order within a budget, prioritized by demand trend',
+    budget: 'Restocking Budget',
+    fullRestock: 'Full restock',
+    recommendations: 'Recommended Restocking',
+    noRecommendations: 'No items need restocking.',
+    notFunded: 'Not funded',
+    loadError: 'Failed to load restocking recommendations',
+    submitError: 'Failed to place restocking order',
+    stats: {
+      budget: 'Budget',
+      orderTotal: 'Recommended Order Total',
+      remaining: 'Remaining Budget',
+      itemsFunded: 'Items Funded'
+    },
+    table: {
+      item: 'Item',
+      trend: 'Trend',
+      forecastedDemand: 'Forecasted Demand',
+      currentStock: 'Current Stock',
+      shortfall: 'Shortfall',
+      unitCost: 'Unit Cost',
+      recommendedQty: 'Recommended Qty',
+      lineTotal: 'Line Total'
+    },
+    placeOrderTitle: 'Place Restocking Order',
+    destination: 'Destination Warehouse',
+    leadTime: 'Lead Time',
+    days: '{count} days',
+    estimatedDelivery: 'Estimated Delivery',
+    orderSummary: 'Order Summary',
+    summaryLine: '{items} items / {units} units',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderPlaced: 'Order {orderNumber} submitted.',
+    expectedDelivery: 'Expected delivery: {date}',
+    viewInOrders: 'View in Orders'
+  },
+
+  // Purchase Orders
+  purchaseOrder: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order Details',
+    item: 'Item',
+    shortage: 'Shortage',
+    supplierName: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    total: 'Total',
+    expectedDelivery: 'Expected Delivery Date',
+    notes: 'Notes',
+    notesPlaceholder: 'Optional notes for the supplier',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    poId: 'PO ID',
+    status: 'Status',
+    createdDate: 'Created Date',
+    loading: 'Loading purchase order...',
+    loadFailed: 'Failed to load purchase order',
+    createFailed: 'Failed to create purchase order',
+    errSupplier: 'Supplier name is required',
+    errQuantity: 'Quantity must be a whole number greater than 0',
+    errUnitCost: 'Unit cost must be greater than 0',
+    errDate: 'Expected delivery date is required'
   },
 
   // Common

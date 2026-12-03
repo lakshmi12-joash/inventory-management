@@ -75,6 +75,85 @@
         </div>
       </div>
     </div>
+
+    <!-- Restocking orders are independent of the global filter bar -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ restockingOrders.length }})</h3>
+          <p class="section-description">{{ t('orders.submitted.description') }}</p>
+        </div>
+      </div>
+      <div v-if="restockingLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="restockingError" class="error">{{ restockingError }}</div>
+      <div v-else-if="restockingOrders.length === 0" class="empty-state">{{ t('orders.submitted.empty') }}</div>
+      <div v-else class="table-container">
+        <table class="submitted-table">
+          <thead>
+            <tr>
+              <th>{{ t('orders.submitted.table.orderNumber') }}</th>
+              <th>{{ t('orders.submitted.table.submittedDate') }}</th>
+              <th>{{ t('orders.submitted.table.warehouse') }}</th>
+              <th>{{ t('orders.submitted.table.items') }}</th>
+              <th class="num">{{ t('orders.submitted.table.totalCost') }}</th>
+              <th>{{ t('orders.submitted.table.leadTime') }}</th>
+              <th>{{ t('orders.submitted.table.expectedDelivery') }}</th>
+              <th>{{ t('orders.submitted.table.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="order in restockingOrders" :key="order.order_number">
+              <tr>
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>{{ formatSafeDate(order.created_date) }}</td>
+                <td>{{ translateWarehouse(order.warehouse) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="expand-btn"
+                    :aria-expanded="isExpanded(order.order_number)"
+                    @click="toggleExpanded(order.order_number)"
+                  >
+                    <span class="chevron" :class="{ open: isExpanded(order.order_number) }"></span>
+                    {{ t('orders.submitted.itemsUnits', { items: order.items.length, units: totalUnits(order).toLocaleString() }) }}
+                  </button>
+                </td>
+                <td class="num"><strong>{{ formatMoney(order.total_cost) }}</strong></td>
+                <td>{{ t('orders.submitted.leadTimeDays', { count: order.lead_time_days }) }}</td>
+                <td>{{ formatSafeDate(order.expected_delivery) }}</td>
+                <td>
+                  <span class="badge info">{{ t(`orders.submitted.status.${order.status.toLowerCase()}`) }}</span>
+                </td>
+              </tr>
+              <tr v-if="isExpanded(order.order_number)" class="line-items-row">
+                <td colspan="8">
+                  <table class="line-items-table">
+                    <thead>
+                      <tr>
+                        <th>{{ t('orders.submitted.table.sku') }}</th>
+                        <th>{{ t('orders.submitted.table.itemName') }}</th>
+                        <th class="num">{{ t('orders.submitted.table.quantity') }}</th>
+                        <th class="num">{{ t('orders.submitted.table.unitCost') }}</th>
+                        <th class="num">{{ t('orders.submitted.table.lineTotal') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="line in order.items" :key="line.sku">
+                        <td>{{ line.sku }}</td>
+                        <td>{{ translateProductName(line.item_name) }}</td>
+                        <td class="num">{{ line.quantity.toLocaleString() }}</td>
+                        <td class="num">{{ formatMoney(line.unit_cost, 2) }}</td>
+                        <td class="num">{{ formatMoney(line.line_total, 2) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -83,11 +162,12 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
   setup() {
-    const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
+    const { t, currentLocale, currentCurrency, translateProductName, translateCustomerName, translateWarehouse } = useI18n()
 
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -153,9 +233,64 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    // Restocking orders (not filtered by the global filter bar)
+    const restockingOrders = ref([])
+    const restockingLoading = ref(true)
+    const restockingError = ref(null)
+    const expandedOrders = ref(new Set())
+
+    const loadRestockingOrders = async () => {
+      try {
+        restockingOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        restockingError.value = t('orders.submitted.loadError')
+        console.error('Failed to load restocking orders:', err)
+      } finally {
+        restockingLoading.value = false
+      }
+    }
+
+    const isExpanded = (orderNumber) => expandedOrders.value.has(orderNumber)
+
+    // Replace the Set so the ref triggers reactivity
+    const toggleExpanded = (orderNumber) => {
+      const next = new Set(expandedOrders.value)
+      if (next.has(orderNumber)) next.delete(orderNumber)
+      else next.add(orderNumber)
+      expandedOrders.value = next
+    }
+
+    const totalUnits = (order) => order.items.reduce((sum, i) => sum + i.quantity, 0)
+
+    // Backend amounts are USD; converted to display currency here
+    const formatMoney = (amount, decimals = 0) =>
+      formatCurrencyWithDecimals(amount, currentCurrency.value, decimals)
+
+    const formatSafeDate = (value) => {
+      const date = new Date(value)
+      if (isNaN(date.getTime())) return '-'
+      return date.toLocaleDateString(currentLocale.value === 'ja' ? 'ja-JP' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      })
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadRestockingOrders()
+    })
 
     return {
+      restockingOrders,
+      restockingLoading,
+      restockingError,
+      isExpanded,
+      toggleExpanded,
+      totalUnits,
+      formatMoney,
+      formatSafeDate,
+      translateWarehouse,
       t,
       loading,
       error,
@@ -172,6 +307,68 @@ export default {
 </script>
 
 <style scoped>
+.submitted-orders {
+  margin-top: 1.25rem;
+}
+
+.section-description {
+  margin-top: 0.25rem;
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #64748b;
+}
+
+.num {
+  text-align: right;
+}
+
+.expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: #3b82f6;
+  cursor: pointer;
+}
+
+.expand-btn:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.chevron {
+  width: 0;
+  height: 0;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.2s;
+}
+
+.chevron.open {
+  transform: rotate(90deg);
+}
+
+.line-items-row td {
+  background: #f8fafc;
+  padding: 0.75rem 1.5rem;
+}
+
+.line-items-table {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
