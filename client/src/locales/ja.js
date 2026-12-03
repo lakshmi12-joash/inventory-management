@@ -4,6 +4,7 @@ export default {
     overview: '概要',
     inventory: '在庫',
     orders: '注文',
+    restocking: '補充発注',
     finance: '財務',
     demandForecast: '需要予測',
     companyName: '触媒コンポーネンツ',
@@ -112,6 +113,32 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submitted: {
+      title: '発注済みの補充注文',
+      description: 'サプライヤーに発注した補充注文(上記のフィルターの影響を受けません)',
+      empty: '発注済みの補充注文はまだありません。',
+      loadError: '発注済み注文の読み込みに失敗しました',
+      itemsUnits: '{items}品目 / {units}個',
+      leadTimeDays: '{count}日',
+      status: {
+        submitted: '発注済み'
+      },
+      table: {
+        orderNumber: '注文番号',
+        submittedDate: '発注日',
+        warehouse: '倉庫',
+        items: '品目 / 数量',
+        totalCost: '合計費用',
+        leadTime: 'リードタイム',
+        expectedDelivery: '納品予定日',
+        status: 'ステータス',
+        sku: 'SKU',
+        itemName: '品名',
+        quantity: '数量',
+        unitCost: '単価',
+        lineTotal: '小計'
+      }
+    },
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -309,6 +336,74 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '需要トレンドの優先順位に基づき、予算内で補充注文を計画します',
+    budget: '補充予算',
+    fullRestock: '全量補充',
+    recommendations: '推奨補充リスト',
+    noRecommendations: '補充が必要な品目はありません。',
+    notFunded: '予算対象外',
+    loadError: '補充の推奨データの読み込みに失敗しました',
+    submitError: '補充注文の送信に失敗しました',
+    stats: {
+      budget: '予算',
+      orderTotal: '推奨注文合計',
+      remaining: '残予算',
+      itemsFunded: '対象品目数'
+    },
+    table: {
+      item: '品目',
+      trend: 'トレンド',
+      forecastedDemand: '予測需要',
+      currentStock: '現在庫',
+      shortfall: '不足数',
+      unitCost: '単価',
+      recommendedQty: '推奨数量',
+      lineTotal: '小計'
+    },
+    placeOrderTitle: '補充注文の発注',
+    destination: '納品先倉庫',
+    leadTime: 'リードタイム',
+    days: '{count}日',
+    estimatedDelivery: '納品予定日',
+    orderSummary: '注文概要',
+    summaryLine: '{items}品目 / {units}個',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    orderPlaced: '注文 {orderNumber} を送信しました。',
+    expectedDelivery: '納品予定日: {date}',
+    viewInOrders: '注文画面で確認'
+  },
+
+  // Purchase Orders
+  purchaseOrder: {
+    createTitle: '発注書を作成',
+    viewTitle: '発注書の詳細',
+    item: '品目',
+    shortage: '不足数',
+    supplierName: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価',
+    total: '合計',
+    expectedDelivery: '納期予定日',
+    notes: '備考',
+    notesPlaceholder: '仕入先への備考（任意）',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    poId: '発注書ID',
+    status: 'ステータス',
+    createdDate: '作成日',
+    loading: '発注書を読み込み中...',
+    loadFailed: '発注書の読み込みに失敗しました',
+    createFailed: '発注書の作成に失敗しました',
+    errSupplier: '仕入先名は必須です',
+    errQuantity: '数量は1以上の整数で入力してください',
+    errUnitCost: '単価は0より大きい値を入力してください',
+    errDate: '納期予定日は必須です'
   },
 
   // Common
